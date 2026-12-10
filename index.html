@@ -1,26 +1,27 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Malody Community</title>
-    <link
-      href="https://fonts.googleapis.com/icon?family=Material+Icons"
-      rel="stylesheet"
+    <title>Malody V · Community</title>
+    <meta
+      name="description"
+      content="Malody V 社区门户 — 涵盖谱面、榜单、赛事、皮肤商店与多语言 Wiki。"
     />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="icon" href="/favicon.ico" />
     <script>
-      (() => {
-        const storageKey = "malody-theme";
-        const pref = localStorage.getItem(storageKey) || "dark";
-        const systemDark =
-          window.matchMedia &&
-          window.matchMedia("(prefers-color-scheme: dark)").matches;
-        const resolved =
-          pref === "system" ? (systemDark ? "dark" : "light") : pref;
-        document.documentElement.dataset.theme = resolved;
-        document.documentElement.dataset.themePref = pref;
-        document.documentElement.style.colorScheme = resolved;
-      })();
+      ;(() => {
+        const root = document.documentElement
+        root.dataset.theme = 'light'
+        root.dataset.themePref = 'light'
+        root.style.colorScheme = 'light'
+        try {
+          localStorage.setItem('malody-theme', 'light')
+        } catch {
+          // ignore storage errors
+        }
+      })()
     </script>
   </head>
   <body>

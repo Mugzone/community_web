@@ -153,3 +153,30 @@ test('non-E unknown 4.3.7 failure stays visible without awarding Gokou',()=>{
  assert.equal(courseMatches(c,'gokou','PASS'),false)
  assert.equal(danDisplay('v3','REG-01',c.gokou,'gokou').note,'dan.sourceMismatch')
 })
+
+import {v3Judge} from '../src/components/danPro.ts'
+test('V3 Pro: one step only, keep raw grade, cap at E',()=>{
+ for(const [i,j] of [...'ABCDE'].entries()){
+  const result=v3Judge(j,true,true)
+  assert.equal(result.normalizedJudge,'BCDEE'[i])
+  assert.equal(result.judge,j)
+  assert.equal(result.standardJudgeOK,i>=1)
+  assert.equal(v3Judge(j,false,false).standardJudgeOK,i>=2)
+  for(const pro of [false,true]){
+   const p=v3Judge(j,pro,true)
+   assert.equal(p.gokouJudgeOK,i>=(pro?3:4))
+   for(const client of ['4.3.7','Malody V'])
+    assert.equal(danDisplay('v3','EX-06',fromServer({...p,client,platform:'pc'}).gokou,'gokou').note,p.gokouJudgeOK?undefined:'dan.sourceMismatch')
+  }
+ }
+ assert.throws(()=>v3Judge('B',undefined,true))
+ assert.equal(fromServer({...v3Judge('D',true,true),client:'4.3.7',legacy437Overwritten:true}).gokou.status,'NONE')
+})
+test('V3 flat gokou thresholds',()=>{
+ for(const mark of ['REG-10','EX-06','EX-FINAL']){
+  const r={status:'PASS',play:{client:'Malody V',judge:'D',pro:true}}
+  const line=v3Judge('D',true,mark.startsWith('EX')).gokouLine
+  assert.equal(danDisplay('v3',mark,r,'gokou').line,line)
+  assert.equal(danDisplay('v3',mark,r).line,line+.5)
+ }
+})

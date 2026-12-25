@@ -33,7 +33,7 @@ function Logo({ course, track }: { course?: Course; track: Track }) {
     />
   )
 }
-const allowedMods = ['Const', 'Flip', 'Dash', 'Rush', 'Random']
+const allowedMods = ['Const', 'Flip', 'Dash', 'Rush', 'Random', 'Death']
 function DanMods({ mods }: { mods?: string[] }) {
   if (!Array.isArray(mods) || !mods.length) return null
   const unknown = mods.filter(m => typeof m === 'string' && !resolveModKey(m))
@@ -42,10 +42,11 @@ function DanMods({ mods }: { mods?: string[] }) {
     {unknown.length > 0 && <small>{unknown.join(' + ')}</small>}
   </span>
 }
-function Score({ play }: { play: DanPlay }) {
+function Score({ play, showMods = true }: { play: DanPlay; showMods?: boolean }) {
   return (
     <span className="dan-score-group">
-    <DanMods mods={play.mods} />
+    {showMods && <DanMods mods={play.mods} />}
+    {play.pro === true && <span className="dan-pro-judge">Pro Judge</span>}
     <strong className="dan-score">
       <span
         style={{
@@ -372,12 +373,12 @@ export function DanProfile({
         const peak = highest(s, k)
         const record = peak && courseView(peak,k)
         const id = (s.series ?? name(s)) + '-' + k
-        const unfolded = !expanded.includes(id)
+        const unfolded = expanded.includes(id)
         const all = list(s,k)
         const hasGokou = k === 'standard' && all.some(c => c.gokou?.status === 'PASS')
         const filter = filters[id] === 'gokouPass' && !hasGokou ? 'all53' : filters[id] ?? 'all53'
         const matches = (c: Course, f: string) => courseMatches(c,k,f)
-        const rows = all.slice().reverse().filter(c => filter === 'all53' ? c !== peak : matches(c, filter))
+        const rows = all.slice().reverse().filter(c => filter === 'all53' || matches(c, filter))
         const dates = all.filter(c => c[k]?.status === 'PASS' && c[k]?.play?.date)
           .sort((a,b) => b[k]!.play!.date.localeCompare(a[k]!.play!.date))
         return (
@@ -392,10 +393,11 @@ export function DanProfile({
                 <span className="dan-row">
                   <Logo course={peak} track={k} />
                   {k === 'standard' && peak?.gokou?.status === 'PASS' && <span className="dan56-tag">{t('dan.only54')}</span>}
-                  {record?.play && <Score play={record.play} />}
+                  {record?.play && <Score play={record.play} showMods={false} />}
                 </span>
-                <small>
-                  {name(s)} · {t('dan.high')}
+                <small className="dan-peak-meta">
+                  <span>{name(s)} · {t('dan.high')}</span>
+                  <DanMods mods={(record?.status === 'GOKOU_ONLY' ? peak?.gokou?.play : record?.play)?.mods} />
                 </small>
               </span>
               <span className="dan-more">
@@ -425,7 +427,6 @@ export function DanProfile({
                   </button>)}
                 </div>
                 {!rows.length && filter !== 'all53' && <p>{t('dan.none')}</p>}
-                {filter === 'all53' && record && <Result earned={k === 'standard' && peak?.gokou?.status === 'PASS'} series={s.series} mark={peak?.mark} key={peak?.cid} record={record} track={k} />}
                 {rows
                   .map((c) => {
                     const r = courseView(c,k)
